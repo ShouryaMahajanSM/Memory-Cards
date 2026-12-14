@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import Card from "../components/Card";
 import { MODE_CONFIG, SYMBOLS } from "../data/gameModes";
 
-function createDeck(mode) {
+export function createDeck(mode) {
   const pairCount = (mode.rows * mode.cols) / 2;
   const cards = [
     ...SYMBOLS.slice(0, pairCount),
