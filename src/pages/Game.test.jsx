@@ -1,9 +1,24 @@
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import Game, { createDeck } from './Game.jsx';
 import { MODE_CONFIG } from '../data/gameModes.js';
+
+function findPair(deck) {
+  const firstIndex = deck.findIndex((symbol, index) => deck.indexOf(symbol) === index);
+  return [firstIndex, deck.findIndex((symbol, index) => index !== firstIndex && symbol === deck[firstIndex])];
+}
+
+function findMismatch(deck) {
+  const firstIndex = 0;
+  return [firstIndex, deck.findIndex(symbol => symbol !== deck[firstIndex])];
+}
+
+async function startGame(user, container) {
+  await user.click(screen.getByRole('button', { name: 'Start Game' }));
+  return [...container.querySelectorAll('.core-cards-grid .memory-card')];
+}
 
 describe('createDeck', () => {
   it.each(Object.entries(MODE_CONFIG))('creates a complete paired deck for %s mode', (modeId, mode) => {
@@ -24,9 +39,10 @@ describe('initial game and card selection', () => {
     render(<Game />);
 
     expect(screen.getByRole('button', { name: 'Start Game' })).toBeInTheDocument();
-    expect(screen.getByText('Moves').nextElementSibling).toHaveTextContent('0');
+    expect(screen.getByText('Moves').querySelector('b')).toHaveTextContent('0');
     expect(screen.getByText(/Matches/).querySelector('b')).toHaveTextContent('0/6');
     expect(screen.queryByRole('button', { name: /^Card:/ })).not.toBeInTheDocument();
+    expect(screen.queryAllByRole('button', { name: 'Hidden card' })).toHaveLength(0);
   });
 
   it('reveals the selected card when gameplay starts', async () => {
@@ -40,6 +56,99 @@ describe('initial game and card selection', () => {
 
     expect(screen.getByRole('button', { name: /^Card: / })).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: 'Hidden card' })).toHaveLength(11);
-    expect(screen.getByText('Moves').nextElementSibling).toHaveTextContent('0');
+    expect(screen.getByText('Moves').querySelector('b')).toHaveTextContent('0');
+  });
+});
+
+describe('card matching and selection validation', () => {
+  it('matches two cards with the same value and counts one move after the second selection', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const deck = createDeck(MODE_CONFIG.easy);
+    const user = userEvent.setup();
+    const { container } = render(<Game />);
+    const cards = await startGame(user, container);
+    const [firstIndex, secondIndex] = findPair(deck);
+
+    await user.click(cards[firstIndex]);
+    expect(screen.getByText('Moves').querySelector('b')).toHaveTextContent('0');
+    await user.click(cards[secondIndex]);
+
+    expect(screen.getByText('Moves').querySelector('b')).toHaveTextContent('1');
+    expect(screen.getByText(/Matches/).querySelector('b')).toHaveTextContent('1/6');
+    expect([...container.querySelectorAll('.core-cards-grid .memory-card.matched')]).toHaveLength(2);
+  });
+
+  it('shows mismatched cards briefly, then hides them without losing the move', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const deck = createDeck(MODE_CONFIG.easy);
+    const user = userEvent.setup();
+    const { container } = render(<Game />);
+    const cards = await startGame(user, container);
+    const [firstIndex, secondIndex] = findMismatch(deck);
+
+    await user.click(cards[firstIndex]);
+    expect(screen.getByText('Moves').querySelector('b')).toHaveTextContent('0');
+    await user.click(cards[secondIndex]);
+
+    expect(screen.getByText('Moves').querySelector('b')).toHaveTextContent('1');
+    expect(screen.getAllByRole('button', { name: /^Card:/ })).toHaveLength(2);
+    expect(screen.getByText(/Matches/).querySelector('b')).toHaveTextContent('0/6');
+    await waitFor(() => expect(screen.getAllByRole('button', { name: 'Hidden card' })).toHaveLength(12));
+    expect(screen.getByText('Moves').querySelector('b')).toHaveTextContent('1');
+  });
+
+  it('ignores a second click on the same already-revealed card', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const user = userEvent.setup();
+    const { container } = render(<Game />);
+    const cards = await startGame(user, container);
+
+    await user.click(cards[0]);
+    await user.click(cards[0]);
+
+    expect(screen.getAllByRole('button', { name: /^Card:/ })).toHaveLength(1);
+    expect(screen.getByText('Moves').querySelector('b')).toHaveTextContent('0');
+    expect(screen.getByText(/Matches/).querySelector('b')).toHaveTextContent('0/6');
+  });
+
+  it('prevents selecting either card again after that pair has matched', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const deck = createDeck(MODE_CONFIG.easy);
+    const user = userEvent.setup();
+    const { container } = render(<Game />);
+    const cards = await startGame(user, container);
+    const [firstIndex, secondIndex] = findPair(deck);
+
+    await user.click(cards[firstIndex]);
+    await user.click(cards[secondIndex]);
+    await user.click(cards[firstIndex]);
+
+    expect(cards[firstIndex]).toBeDisabled();
+    expect(cards[secondIndex]).toBeDisabled();
+    expect(screen.getByText('Moves').querySelector('b')).toHaveTextContent('1');
+    expect(screen.getByText(/Matches/).querySelector('b')).toHaveTextContent('1/6');
+  });
+
+  it('blocks a third selection while a mismatched pair is being evaluated', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const deck = createDeck(MODE_CONFIG.easy);
+    const user = userEvent.setup();
+    const { container } = render(<Game />);
+    const cards = await startGame(user, container);
+    const [firstIndex, secondIndex] = findMismatch(deck);
+    const thirdIndex = deck.findIndex((symbol, index) => index !== firstIndex && index !== secondIndex && symbol !== deck[firstIndex]);
+
+    await user.click(cards[firstIndex]);
+    await user.click(cards[secondIndex]);
+    expect(cards[thirdIndex]).toBeDisabled();
+    await user.click(cards[thirdIndex]);
+
+    expect(screen.getByText('Moves').querySelector('b')).toHaveTextContent('1');
+    expect(screen.getAllByRole('button', { name: /^Card:/ })).toHaveLength(2);
+    await waitFor(() => expect(screen.getAllByRole('button', { name: 'Hidden card' })).toHaveLength(12));
+
+    await user.click(cards[thirdIndex]);
+    expect(screen.getAllByRole('button', { name: /^Card:/ })).toHaveLength(1);
+    expect(screen.getByText('Moves').querySelector('b')).toHaveTextContent('1');
   });
 });
