@@ -1,9 +1,13 @@
 import React from 'react';
-import { describe, expect, it, vi } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import Game, { createDeck } from './Game.jsx';
 import { MODE_CONFIG } from '../data/gameModes.js';
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 function findPair(deck) {
   const firstIndex = deck.findIndex((symbol, index) => deck.indexOf(symbol) === index);
@@ -13,6 +17,14 @@ function findPair(deck) {
 function findMismatch(deck) {
   const firstIndex = 0;
   return [firstIndex, deck.findIndex(symbol => symbol !== deck[firstIndex])];
+}
+
+function getAllPairs(deck) {
+  const indicesBySymbol = new Map();
+  deck.forEach((symbol, index) => {
+    indicesBySymbol.set(symbol, [...(indicesBySymbol.get(symbol) || []), index]);
+  });
+  return [...indicesBySymbol.values()];
 }
 
 async function startGame(user, container) {
@@ -150,5 +162,107 @@ describe('card matching and selection validation', () => {
     await user.click(cards[thirdIndex]);
     expect(screen.getAllByRole('button', { name: /^Card:/ })).toHaveLength(1);
     expect(screen.getByText('Moves').querySelector('b')).toHaveTextContent('1');
+  });
+});
+
+describe('game completion and lifecycle', () => {
+  it('declares a win only after every pair has been matched', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const deck = createDeck(MODE_CONFIG.easy);
+    const pairs = getAllPairs(deck);
+    const user = userEvent.setup();
+    const { container } = render(<Game />);
+    const cards = await startGame(user, container);
+
+    for (const [pairNumber, [firstIndex, secondIndex]] of pairs.entries()) {
+      await user.click(cards[firstIndex]);
+      await user.click(cards[secondIndex]);
+      if (pairNumber < pairs.length - 1) {
+        expect(screen.queryByRole('heading', { name: 'You found every pair!' })).not.toBeInTheDocument();
+      }
+    }
+
+    expect(screen.getByRole('heading', { name: 'You found every pair!' })).toBeInTheDocument();
+    expect(screen.getByText('Completed in 6 moves.')).toBeInTheDocument();
+    expect(screen.getByText(/Matches/).querySelector('b')).toHaveTextContent('6/6');
+    expect(screen.getByRole('status')).toBeInTheDocument();
+  });
+
+  it('restarts a completed game with moves and matched cards reset', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const deck = createDeck(MODE_CONFIG.easy);
+    const user = userEvent.setup();
+    const { container } = render(<Game />);
+    const cards = await startGame(user, container);
+
+    for (const [firstIndex, secondIndex] of getAllPairs(deck)) {
+      await user.click(cards[firstIndex]);
+      await user.click(cards[secondIndex]);
+    }
+    await user.click(screen.getByRole('button', { name: 'Restart Game' }));
+
+    expect(screen.queryByRole('heading', { name: 'You found every pair!' })).not.toBeInTheDocument();
+    expect(screen.getByText('Moves').querySelector('b')).toHaveTextContent('0');
+    expect(screen.getByText(/Matches/).querySelector('b')).toHaveTextContent('0/6');
+    expect(container.querySelectorAll('.core-cards-grid .memory-card.matched')).toHaveLength(0);
+    const restartedCards = [...container.querySelectorAll('.core-cards-grid .memory-card')];
+    expect(restartedCards).toHaveLength(12);
+    expect(restartedCards.every(card => card.getAttribute('aria-label') === 'Hidden card')).toBe(true);
+
+    await user.click(restartedCards[0]);
+    expect(screen.getAllByRole('button', { name: /^Card:/ })).toHaveLength(1);
+    expect(screen.getByText('Moves').querySelector('b')).toHaveTextContent('0');
+  });
+
+  it('returns to mode selection and can start the newly selected mode', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const deck = createDeck(MODE_CONFIG.easy);
+    const user = userEvent.setup();
+    const { container } = render(<Game />);
+    const cards = await startGame(user, container);
+
+    for (const [firstIndex, secondIndex] of getAllPairs(deck)) {
+      await user.click(cards[firstIndex]);
+      await user.click(cards[secondIndex]);
+    }
+    await user.click(screen.getByRole('button', { name: 'Choose Another Mode' }));
+
+    const modeSelect = screen.getByRole('combobox', { name: 'Game mode' });
+    expect(modeSelect).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Start Game' })).toBeInTheDocument();
+    expect(container.querySelector('.core-cards-grid')).not.toBeInTheDocument();
+    expect(screen.getByText('Moves').querySelector('b')).toHaveTextContent('0');
+
+    await user.selectOptions(modeSelect, 'relaxed');
+    await user.click(screen.getByRole('button', { name: 'Start Game' }));
+    expect(container.querySelectorAll('.core-cards-grid .memory-card')).toHaveLength(8);
+    expect(screen.getByText(/Matches/).querySelector('b')).toHaveTextContent('0/4');
+  });
+
+  it('ends Limited Moves after the twentieth unsuccessful move', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const deck = createDeck(MODE_CONFIG.limitedMoves);
+    const mismatchedPair = findMismatch(deck);
+    const user = userEvent.setup();
+    const { container } = render(<Game />);
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Game mode' }), 'limitedMoves');
+    const cards = await startGame(user, container);
+
+    vi.useFakeTimers();
+    for (let move = 1; move <= MODE_CONFIG.limitedMoves.moveLimit; move += 1) {
+      fireEvent.click(cards[mismatchedPair[0]]);
+      fireEvent.click(cards[mismatchedPair[1]]);
+      expect(screen.getByText('Moves').querySelector('b')).toHaveTextContent(String(move));
+
+      if (move < MODE_CONFIG.limitedMoves.moveLimit) {
+        expect(screen.queryByRole('heading', { name: 'Move limit reached' })).not.toBeInTheDocument();
+      }
+      act(() => vi.advanceTimersByTime(850));
+    }
+
+    expect(screen.getByRole('heading', { name: 'Move limit reached' })).toBeInTheDocument();
+    expect(screen.getByText(/Moves left/).querySelector('b')).toHaveTextContent('0');
+    expect(screen.getByRole('button', { name: 'Restart Game' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Choose Another Mode' })).toBeInTheDocument();
   });
 });
