@@ -1,48 +1,59 @@
-# Memory Master – Modes Section
+# Memory Master – Game Modes
 
-This folder contains the extracted **Choose Your Challenge / Game Modes** section from the Memory Master project.
+This package contains only the Game Modes section extracted from the Memory Master React project. The Daily Challenge card and its supporting code have been excluded. All seven standard game modes and their original display details are retained.
 
-## Included features
-- Seven game modes: Relaxed, Easy, Normal, 60 Seconds, 90 Seconds, 2 Minutes, and Limited Moves.
-- Preferred default-mode and preferred-challenge highlighting.
-- Daily Challenge card with completion status.
-- UTC-based daily challenge generation and saved completion records.
-- Responsive styling for desktop, tablet, and mobile.
+## Included modes
 
-## Files
-- `src/pages/Modes.jsx` – Main Modes page.
-- `src/components/modes/ModesContent.jsx` – Renders the mode grid and Daily Challenge card.
-- `src/components/modes/ModeCard.jsx` – Individual game-mode card.
-- `src/components/modes/DailyChallengeCard.jsx` – Daily Challenge card.
-- `src/data/gameModes.js` – Game mode configuration and time formatting.
-- `src/utils/dailyChallenge.js` – Daily challenge generation and record storage.
-- `src/utils/gamePreferences.js` – Reads saved game preferences.
-- `src/styles/pages/Modes.css` – Styling for the Modes page and cards.
+| No. | Mode | Board | Pairs | Type | Additional rule |
+|---|---|---:|---:|---|---|
+| 01 | Relaxed | 2 × 4 | 4 | Classic | Untimed |
+| 02 | Easy | 3 × 4 | 6 | Classic | Untimed |
+| 03 | Normal | 4 × 4 | 8 | Classic | Untimed |
+| 04 | 60 Seconds | 4 × 4 | 8 | Timed | 60-second timer |
+| 05 | 90 Seconds | 5 × 4 | 10 | Timed | 90-second timer |
+| 06 | 2 Minutes | 6 × 6 | 18 | Timed | 120-second timer |
+| 07 | Limited Moves | 4 × 4 | 8 | Move limit | 20 moves |
 
-## Integration requirements
+## Folder structure
 
-This is an extracted section from the original React project, not a complete standalone React application. To use it inside your project:
-
-1. Copy the `src` folder contents into the matching locations in your React project.
-2. Install/use `react`, `react-router-dom`, and the project's existing CSS setup.
-3. Ensure your app has a React Router route for `/modes` that renders `Modes` and passes the current player as the `player` prop.
-4. Ensure the app has routes for `/rules`, `/daily-challenge`, and `/game/:modeId`, because the section links to these paths.
-5. The CSS uses the `.app-shell` wrapper from the original project. Keep that wrapper around the application or adjust the selectors in `Modes.css`.
-6. The Daily Challenge record utility uses browser `localStorage`.
-
-## Example route
-
-```jsx
-import { Routes, Route } from 'react-router-dom';
-import Modes from './pages/Modes';
-
-<Routes>
-  <Route path="/modes" element={<Modes player={currentPlayer} />} />
-</Routes>
+```text
+Modes-Only-GitHub/
+├── README.md
+└── src/
+    ├── components/
+    │   └── modes/
+    │       ├── ModeCard.jsx
+    │       └── ModesContent.jsx
+    ├── data/
+    │   ├── gameModes.js
+    │   └── modeOptions.js
+    ├── pages/
+    │   └── Modes.jsx
+    ├── styles/
+    │   └── pages/
+    │       └── Modes.css
+    └── utils/
+        └── gamePreferences.js
 ```
 
-`currentPlayer` should be replaced with the player identifier/name used by your application.
+## What the files do
 
-## Notes
+- **Modes.jsx:** Main page. Loads the mode list and saved mode preferences, then renders the heading and mode cards.
+- **ModesContent.jsx:** Renders the collection of selectable game modes and marks preferred modes.
+- **ModeCard.jsx:** Displays each mode's name, board dimensions, pair count, type, timer or move limit, and navigation link.
+- **modeOptions.js:** Holds the seven modes' display information.
+- **gameModes.js:** Holds the original game symbols, runtime mode configuration, difficulty groups, and time-formatting helper.
+- **gamePreferences.js:** Reads and saves the default mode and preferred challenge type from browser storage.
+- **Modes.css:** Styles the Modes page and its responsive game-mode cards.
 
-The original component logic and styling have been preserved. The mode cards navigate to routes handled elsewhere in the full Memory Master application.
+## Integration
+
+Copy this package's `src/` contents into the matching `src/` directory of your React project. The project needs `react` and `react-router-dom`, and it must provide the routes referenced by this feature: `/rules` and `/game/:modeId`.
+
+Example route:
+
+```jsx
+<Route path="/modes" element={<Modes />} />
+```
+
+This is an extracted feature module, not a standalone React application. The game route and game logic must already exist in the host project.

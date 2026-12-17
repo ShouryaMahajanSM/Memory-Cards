@@ -1,8 +1,7 @@
 import React from 'react';
 import ModeCard from './ModeCard';
-import DailyChallengeCard from './DailyChallengeCard';
 
-function ModesContent({ modes, preferredMode, preferredChallenge = 'all', player }) {
+function ModesContent({ modes, preferredMode, preferredChallenge = 'all' }) {
   return (
     <div className="modes-content">
       <div className="modes-grid-new" aria-label="Game modes">
@@ -15,7 +14,6 @@ function ModesContent({ modes, preferredMode, preferredChallenge = 'all', player
               : preferredChallenge === 'limited-moves' ? Boolean(mode.moveLimit) : false}
           />
         ))}
-        <DailyChallengeCard player={player} />
       </div>
     </div>
   );
