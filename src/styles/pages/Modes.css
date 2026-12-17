@@ -1,0 +1,130 @@
+.app-shell .modes-page {
+  min-height: calc(100svh - 84px);
+  width: 100%;
+  overflow: visible;
+  padding: .9rem 0 1.25rem;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(38, 76, 106, .24), transparent 62%),
+    #030b16;
+}
+
+.app-shell .modes-heading,
+.app-shell .modes-content {
+  width: min(1120px, 92vw);
+  margin: 0 auto;
+}
+
+.app-shell .modes-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: .85rem;
+}
+
+.app-shell .modes-heading .eyebrow { margin-bottom: .15rem; font-size: .62rem; }
+.app-shell .modes-heading h1 {
+  color: #f4f6f8;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(2.1rem, 3.3vw, 2.8rem);
+  line-height: .98;
+}
+.app-shell .modes-heading h1 span { color: #ffe09a; }
+.app-shell .modes-heading p:not(.eyebrow) { margin-top: .25rem; color: #9eabbc; font-size: .78rem; }
+.app-shell .modes-view-rules { flex: 0 0 auto; min-height: 40px; padding: .55rem .85rem; font-size: .75rem; }
+
+.app-shell .modes-grid-new {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .75rem;
+}
+
+.app-shell .modes-grid-new .mode-choice {
+  min-width: 0;
+  height: 142px;
+  min-height: 0;
+  padding: .8rem .95rem;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid rgba(255, 255, 255, .1);
+  border-radius: 15px;
+  color: #f4f6f8;
+  text-align: left;
+  text-decoration: none;
+  background: linear-gradient(145deg, rgba(15, 35, 54, .96), rgba(6, 17, 30, .96));
+  box-shadow: 0 9px 22px rgba(0, 0, 0, .16);
+  cursor: pointer;
+  transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease, background .2s ease;
+}
+
+.app-shell .modes-grid-new .mode-choice:hover {
+  transform: translateY(-3px);
+  border-color: rgba(240, 189, 79, .55);
+  background: linear-gradient(145deg, rgba(22, 44, 63, .98), rgba(8, 20, 33, .98));
+  box-shadow: 0 14px 28px rgba(0, 0, 0, .27);
+}
+.app-shell .modes-grid-new .mode-choice.preferred-mode { border-color: rgba(240,189,79,.62); box-shadow: inset 0 0 0 1px rgba(240,189,79,.13), 0 9px 22px rgba(0,0,0,.16); }
+.app-shell .modes-grid-new .mode-choice.preferred-mode:hover { border-color: rgba(255,224,154,.85); }
+.app-shell .modes-grid-new .mode-choice:focus-visible { outline: 3px solid rgba(240,189,79,.72); outline-offset: 2px; }
+.app-shell .mode-choice-top { display: flex; align-items: center; justify-content: space-between; }
+.app-shell .mode-choice-top > span:first-child { color: #8293a7; font-size: .62rem; font-weight: 700; letter-spacing: .14em; }
+.app-shell .mode-choice-type { padding: .23rem .48rem; border: 1px solid rgba(240,189,79,.25); border-radius: 999px; color: #f3d58f; background: rgba(240,189,79,.06); font-size: .58rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
+.app-shell .modes-grid-new .mode-choice h3 { margin-top: auto; color: #f4f6f8; font-family: 'Cormorant Garamond',serif; font-size: clamp(1.25rem,1.8vw,1.55rem); line-height: 1; }
+.app-shell .mode-choice-details { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .45rem; }
+.app-shell .mode-choice-details span { padding: .26rem .45rem; border: 1px solid rgba(255,255,255,.045); border-radius: 999px; color: #cbd4df; background: rgba(255,255,255,.055); font-size: .64rem; line-height: 1.1; }
+.app-shell .modes-grid-new .mode-choice-arrow { width: 22px; height: 22px; display: grid; place-items: center; align-self: flex-end; margin-top: .3rem; border: 1px solid rgba(240,189,79,.3); border-radius: 50%; color: #ffe09a; font-size: .8rem; line-height: 1; transition: color .2s ease, background .2s ease, transform .2s ease; }
+.app-shell .modes-grid-new .mode-choice:hover .mode-choice-arrow { transform: translateX(2px); color: #15110a; background: #f0bd4f; }
+
+.app-shell .daily-challenge-mode-card {
+  min-width: 0;
+  min-height: 142px;
+  padding: .75rem .9rem;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid rgba(240, 189, 79, .62);
+  border-radius: 15px;
+  color: #f4f6f8;
+  background: radial-gradient(ellipse at 100% 0%, rgba(240, 189, 79, .16), transparent 70%), linear-gradient(145deg, rgba(30, 44, 54, .98), rgba(8, 20, 33, .98));
+  box-shadow: inset 0 0 0 1px rgba(240, 189, 79, .12), 0 9px 22px rgba(0, 0, 0, .16);
+}
+.daily-challenge-card-top { display: flex; align-items: center; justify-content: space-between; gap: .4rem; }
+.daily-challenge-number { color: #ffe09a; font-size: .57rem; font-weight: 700; letter-spacing: .06em; }
+.daily-challenge-type { padding: .2rem .42rem; border: 1px solid rgba(240,189,79,.4); border-radius: 999px; color: #ffe09a; font-size: .56rem; font-weight: 700; text-transform: uppercase; }
+.app-shell .daily-challenge-mode-card h2 { margin-top: .25rem; color: #f4f6f8; font-family: 'Cormorant Garamond', serif; font-size: 1.35rem; line-height: 1; }
+.daily-challenge-difficulty { margin-top: .15rem; color: #e7c879; font-size: .65rem; }
+.daily-challenge-details { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .35rem; }
+.daily-challenge-details span { padding: .22rem .4rem; border: 1px solid rgba(255,255,255,.07); border-radius: 999px; color: #d6dce4; background: rgba(255,255,255,.055); font-size: .6rem; line-height: 1.1; }
+.daily-challenge-status { margin-top: .35rem; color: #cbd4df; font-size: .61rem; line-height: 1.25; }
+.daily-challenge-action { align-self: flex-start; display: inline-flex; align-items: center; gap: .4rem; margin-top: auto; padding-top: .3rem; color: #ffe09a; font-size: .68rem; font-weight: 700; text-decoration: none; }
+.daily-challenge-action:hover { color: #fff1c7; }
+.daily-challenge-action:focus-visible { outline: 3px solid rgba(240,189,79,.72); outline-offset: 2px; border-radius: 3px; }
+
+/* Center a preserved seventh challenge beneath the six standard modes. */
+@media (min-width: 901px) {
+  .app-shell .modes-grid-new > .mode-choice:last-child:nth-child(3n + 1) { grid-column: 2; }
+}
+
+@media (max-width: 900px) {
+  .app-shell .modes-page { min-height: calc(100svh - 84px); }
+  .app-shell .modes-grid-new { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .app-shell .modes-grid-new .mode-choice { height: 138px; }
+  .app-shell .daily-challenge-mode-card { min-height: 150px; }
+}
+
+@media (max-width: 640px) {
+  .app-shell .modes-page { min-height: calc(100svh - 72px); padding: .75rem 0 1.25rem; }
+  .app-shell .modes-heading { align-items: flex-start; }
+  .app-shell .modes-heading h1 { font-size: 2.1rem; }
+  .app-shell .modes-heading p:not(.eyebrow) { max-width: 28ch; font-size: .72rem; }
+  .app-shell .modes-view-rules { width: auto; min-height: 36px; padding: .48rem .65rem; font-size: .68rem; }
+  .app-shell .modes-content { width: min(460px, 92vw); }
+  .app-shell .modes-grid-new { grid-template-columns: minmax(0, 1fr); gap: .65rem; }
+  .app-shell .modes-grid-new .mode-choice { height: 124px; padding: .7rem .85rem; }
+  .app-shell .modes-grid-new .mode-choice h3 { font-size: 1.4rem; }
+  .app-shell .daily-challenge-mode-card { min-height: 150px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell .modes-grid-new .mode-choice,
+  .app-shell .modes-grid-new .mode-choice-arrow { transition: none; }
+}
